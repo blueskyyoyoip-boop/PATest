@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>29號花園 • 心一葉 • 精油花園 - 個性化香氣測驗</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:0; font-family: "微軟正黑體", sans-serif; background: #f4f2ed; color: #3c3c3c; line-height:1.6; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  h1,h2,h3,h4 { text-align: center; margin-bottom: 10px; color: #41573f; }
+  p { margin-bottom: 1em; color: #4b4b4b; }
+  button { background: #627254; color: white; border: none; padding: 12px 25px; font-size: 18px; border-radius: 6px; cursor: pointer; display: block; margin: 20px auto; transition: background-color 0.3s ease; }
+  button:hover { background: #4e5945; }
+  ul.options { list-style:none; padding:0; }
+  ul.options li { margin: 12px 0; }
+  ul.options button { width: 100%; text-align: left; font-size: 16px; padding: 12px; }
+  img { max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 15px; }
+  .hidden { display:none; }
+  .links { text-align:center; margin-top: 25px; }
+  .links a { margin: 0 10px; text-decoration:none; font-weight: 600; color:#627254; }
+  .links a:hover { text-decoration: underline; }
+  .result-section p { white-space: pre-wrap; }
+  .question-number { font-weight: bold; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card" id="cover-section">
+    <header>
+      <h1>29號花園 • 心一葉 • 精油花園</h1>
+    </header>
+    <img class="cover-img" src="https://imagizer.imageshack.com/img924/8650/7fyA1g.png" alt="29號花園 封面圖" />
+    <p class="lead">依個性挑選您專屬的 VIP 個性化香氣，訂製你的香氣專屬體驗！</p>
+    <div class="start-wrap">
+      <button id="start-btn" aria-label="開始測驗">馬上訂製你 VIP @ 個性化香氣</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="question-section" aria-live="polite">
+    <div class="question-header">
+      <div class="question-title" id="question-title">問題 1 / 9</div>
+      <div id="progress" aria-hidden="true"> </div>
+    </div>
+    <img id="question-image" class="question-img" src="" alt="題目插圖" />
+    <h3 id="question-text" style="color:#2f3b30; font-weight:600;"></h3>
+    <ul class="options" id="options-list"></ul>
+  </div>
+
+  <div class="card hidden" id="result-section" role="region" aria-labelledby="result-heading">
+    <h2 id="result-heading">測驗結果</h2>
+    <img id="result-image" class="result-img" src="" alt="結果圖片" />
+    <div class="result-content" id="result-content"></div>
+    <div class="links">
+      <a href="#" id="restart-link">🔁 重新再來一次</a>
+      <a href="https://www.facebook.com/29GARDEN" target="_blank" rel="noopener noreferrer">📘 Facebook</a>
+      <a href="https://line.me/R/ti/p/@mcb0513q" target="_blank" rel="noopener noreferrer">💬 LINE</a>
+      <a href="https://myship.7-11.com.tw/general/detail/GM2501221411254" target="_blank" rel="noopener noreferrer">🚚 免運優惠</a>
+      <a href="https://29garden.com" target="_blank" rel="noopener noreferrer">🛍 品牌官網</a>
+    </div>
+  </div>
+
+  <footer>© 29號花園 — 心一葉</footer>
+</div>
+
+<!-- 背景音（若自動播放被瀏覽器阻擋，使用者點擊後會播放） -->
+<audio id="bgm" src="https://suno.com/s/5u5E0mQ4X3mhkTaE" loop crossorigin="anonymous"></audio>
+
+<script>
+  // DOM elements
+  const bgm = document.getElementById("bgm");
+  const startBtn = document.getElementById("start-btn");
+  const coverSection = document.getElementById("cover-section");
+  const questionSection = document.getElementById("question-section");
+  const resultSection = document.getElementById("result-section");
+  const questionTitle = document.getElementById("question-title");
+  const questionImage = document.getElementById("question-image");
+  const questionText = document.getElementById("question-text");
+  const optionsList = document.getElementById("options-list");
+  const resultContent = document.getElementById("result-content");
+  const resultImage = document.getElementById("result-image");
+  const restartLink = document.getElementById("restart-link");
+
+  // 題目圖（9題示範）-- 如欲替換可自行改網址
+  const questionImages = [
+    "https://imagizer.imageshack.com/img923/1149/IbI1tM.jpg",
+    "https://imagizer.imageshack.com/img924/2913/CKjQ5L.jpg",
+    "https://imagizer.imageshack.com/img924/5414/NHXLTp.jpg",
+    "https://imagizer.imageshack.com/img923/6375/SMMQK5.jpg",
+    "https://imagizer.imageshack.com/img924/6378/0kEcia.jpg",
+    "https://imagizer.imageshack.com/img922/2426/bk4CJW.jpg",
+    "https://imagizer.imageshack.com/img923/9605/nwbLvT.jpg",
+    "https://imagizer.imageshack.com/img923/3001/hpUOZV.jpg",
+    "https://imagizer.imageshack.com/img924/884/xCaDl0.jpg"
+  ];
+
+  // 9 張結果圖（使用者指定）
+  const resultImages = {
+    type1: "https://imagizer.imageshack.com/img922/4092/Szpaup.jpg",
+    type2: "https://imagizer.imageshack.com/img923/7444/23w76x.jpg",
+    type3: "https://imagizer.imageshack.com/img923/2451/4aq8me.jpg",
+    type4: "https://imagizer.imageshack.com/img922/7852/CCZDaQ.jpg",
+    type5: "https://imagizer.imageshack.com/img924/4549/4ghdbi.jpg",
+    type6: "https://imagizer.imageshack.com/img922/5755/lCvgeU.jpg",
+    type7: "https://imagizer.imageshack.com/img923/4567/UQBAWb.jpg",
+    type8: "https://imagizer.imageshack.com/img923/2903/gBwrXS.jpg",
+    type9: "https://imagizer.imageshack.com/img924/9052/zRYbuV.jpg"
+  };
+
+  // 測驗問題與選項
+  const questions = [
+    { q:"1.當你的朋友在工作上遭遇挫折，比如被主管批評時，你會怎麼做？",
+      options:[
+        {text:"主動約他出來喝咖啡，陪他聊聊，讓他感到不孤單", type:"type2"},
+        {text:"提供具體建議，幫他分析問題，找出改進的方法", type:"type1"},
+        {text:"先觀察他的情緒，再決定是否介入", type:"type5"},
+      ]
+    },
+    { q:"2.在假日，你最想做的事情是什麼？",
+      options:[
+        {text:"與朋友一起去爬山或野餐，享受大自然", type:"type7"},
+        {text:"待在家裡，泡一杯茶，靜靜地閱讀一本好書", type:"type4"},
+        {text:"完成一些工作項目，或是整理家裡的雜物", type:"type1"},
+      ]
+    },
+    { q:"3.如果你的朋友對你提出批評，比如說你在聚會上的表現不夠活躍，你會怎樣反應？",
+      options:[
+        {text:"內心感到不安，但會思考他說的是否有道理", type:"type6"},
+        {text:"會努力改進，下一次聚會時更加主動", type:"type3"},
+        {text:"會反駁他的觀點，表達自己的看法", type:"type8"},
+      ]
+    },
+    { q:"4.你喜歡和朋友相處的方式是？",
+      options:[
+        {text:"一起分享最近的趣事，輕鬆聊天", type:"type7"},
+        {text:"傾聽他們的煩惱，給予理解和支持", type:"type2"},
+        {text:"靜靜地坐在一起，即使不說話也感到舒服", type:"type9"},
+      ]
+    },
+    { q:"5.如果你遇到一個全新的挑戰，比如參加一個陌生的社交活動，你會怎麼做？",
+      options:[
+        {text:"提前做好準備，了解活動的內容和參加者", type:"type1"},
+        {text:"直接去參加，邊做邊學習如何應對", type:"type3"},
+        {text:"先觀察一段時間，看看其他人的互動再決定是否參與", type:"type5"},
+      ]
+    },
+    { q:"6.對你來說，美好的人際關係是什麼樣的？",
+      options:[
+        {text:"彼此支持與鼓勵，能共同成長", type:"type2"},
+        {text:"尊重彼此的空間，保持良好的界限", type:"type9"},
+        {text:"坦誠相待，能夠無所顧忌地交流", type:"type6"},
+      ]
+    },
+    { q:"7.你對自己的期待是什麼？",
+      options:[
+        {text:"成為一個有原則的人，堅持自己的信念", type:"type1"},
+        {text:"成為一個有能力的人，能夠得到他人的認可", type:"type3"},
+        {text:"做真實的自己，隨時隨地都能表達自己的感受", type:"type4"},
+      ]
+    },
+    { q:"8.當面對突發事件，比如朋友突然需要你的幫助時，你的反應是？",
+      options:[
+        {text:"冷靜分析情況，迅速提出解決方案", type:"type3"},
+        {text:"先安撫朋友的情緒，確保他感到安全", type:"type2"},
+        {text:"隨機應變，根據當時的情況做出反應", type:"type8"},
+      ]
+    },
+    { q:"9.如果只能選擇一種香氣來代表你自己，比如在一個聚會中，你會選擇哪一種？",
+      options:[
+        {text:"溫柔的木質香，讓人感到放鬆和安心", type:"type9"},
+        {text:"清新的果香，帶有活力和甜美的感覺", type:"type7"},
+        {text:"獨特的花草香，彰顯你的柔美與個性", type:"type4"},
+      ]
+    }
+  ];
+
+  // 測驗結果完整內容（包含 image 屬性）
+  const results = {
+    type1: {
+      image: resultImages.type1,
+      title:"1.完美追求者（溫柔堅定的你）",
+      person:"代表人物：喬布斯 (Steve Jobs) - Apple創始人",
+      recommend:"您的個性專屬推薦：1.完美戰士",
+      aroma:"迷迭香、檸檬、檜木、樟木、玫瑰天竺葵",
+      description:`你真的很讓人佩服！你總是默默付出、穩穩地撐起團隊，是身邊人最可靠的依靠。你的堅持和標準，讓事情變得更好；你用心對待每個細節，大家都感受到你那份真誠和責任感。當別人感到慌亂時，你就像一座山，安穩、沉著，陪伴在旁，讓人安心。跟你在一起，真的覺得世界是可以被整理好的！`,
+      future:`未來的你，依然會是別人的力量來源。但別忘了，堅強的人也需要被理解、被照顧。你值得擁有放鬆與被擁抱的時刻。學會在每天的步調中安排一些屬於自己的時光，無論是一杯熱茶、一段獨處，還是一段音樂，都是你療癒自己的方式。當你照顧好自己，你的愛與影響力會更加持久與溫柔。`
+    },
+    type2: {
+      image: resultImages.type2,
+      title:"2.溫暖引導者（溫暖給予的你）",
+      person:"代表人物：南丁格爾（白衣天使）",
+      recommend:"您的個性專屬推薦：2.暖心戰士",
+      aroma:"玫瑰天竺葵、甜橙、檸檬香茅、佛手柑",
+      description:`你真的很溫暖，和你相處就像陽光照進心裡。你總是那麼體貼，會記得朋友的小細節，會默默為大家付出。你的溫柔不是軟弱，而是一種力量——讓人安心、感動、願意打開心扉。你的存在，讓很多人的生活不再孤單，也讓愛變得自然流動。能和你做朋友，是很幸福的事！`,
+      future:`你願意給予，是很美好的品質，但也要記得：你同樣值得被愛、被呵護。未來的你，試著為自己的心設一道溫柔的界線，不是為了隔離別人，而是讓自己有喘息與修復的空間。你照顧世界的同時，也要成為照顧自己的人。這樣的你，不只溫暖，也更加閃耀穩定。`
+    },
+    type3: {
+      image: resultImages.type3,
+      title:"3.自信領航者（自信耀眼的你）",
+      person:"代表人物：艾隆·馬斯克",
+      recommend:"您的個性專屬推薦：3.自信戰士",
+      aroma:"薄荷、檸檬、茶樹、生薑、葡萄柚",
+      description:`哇～你的氣場真的讓人忍不住想多看一眼！你有種天生的魅力，無論走到哪裡，都能帶動氣氛、點燃熱情。你不怕挑戰、不怕跌倒，總是以行動帶領大家看見可能。你知道自己是誰，也相信自己的價值——這樣的你真的很鼓舞人心。你就像是人生的點燈者，照亮自己的路，也照亮別人的夢。`,
+      future:`你未來的每一步，都會是靈感的延伸，但也別忘了適時停下來，看一看自己內心的需求。有時候，不是更快，而是更深——讓自己在每一次的成功背後，也能體驗到成長的溫度。未來的你，若能更柔軟地擁抱自己的脆弱，將成為真正無懼的領航者。`
+    },
+    type4: {
+      image: resultImages.type4,
+      title:"4.感性藝術家（感性細膩的你）",
+      person:"代表人物：李白",
+      recommend:"您的個性專屬推薦：4.藝術戰士",
+      aroma:"茉莉、乳香、薰衣草、依蘭、艾草",
+      description:`你是一個內心有詩的人！總是能看到別人看不到的細節，也能用感受說出別人說不出口的話。你懂得欣賞美，也讓世界因你而多了很多柔軟與詩意。你像是一道溫柔的風，雖不張揚，卻能在心湖掀起漣漪。和你相處，總是讓人覺得被理解、被尊重。你的存在，是這個世界靈魂的一部分。`,
+      future:`你未來可以用創作療癒更多人，也可以用你的同理心建立更深的連結。別忘了，你的情感也需要出口。讓大自然、藝術、香氣、音樂成為你的朋友。未來的你，若能允許自己不完美地存在，也會發現更多屬於你自己的美好與光亮。`
+    },
+    type5: {
+      image: resultImages.type5,
+      title:"5.智慧引導者（安靜聰慧的你）",
+      person:"代表人物：耶穌",
+      recommend:"您的個性專屬推薦：5.智慧戰士",
+      aroma:"茶樹、薰衣草、檜木、雪松、香杉",
+      description:`你就像一口深井，越靠近越覺得安心與清澈。你總是靜靜觀察，然後在最需要的時候說出最中肯、最有深度的話。朋友們很信任你，因為你不會輕易下判斷，而是用理解來包容，用智慧來指引。你那份寧靜與思辨力，是這個喧囂世界中很稀有的存在。`,
+      future:`未來的你可以是團體中的心靈導航員，也可以是自己人生的策劃者。讓閱讀、自然、沉思成為你的日常夥伴，定期整理自己的想法，也用溫柔語氣表達你的觀點。你不只是思考者，更是能帶來行動智慧的實踐者。`
+    },
+    type6: {
+      image: resultImages.type6,
+      title:"6.忠誠守護者（忠實守護的你）",
+      person:"代表人物：秋瑾、馬丁·路德·金",
+      recommend:"您的個性專屬推薦：6.忠義戰士",
+      aroma:"尤加利、迷迭香、檸檬、冬青、肉桂",
+      description:`你真的是最讓人安心的存在！你的堅定和忠誠，像是一道無形的防線，守護著你愛的人。無論是朋友還是家人，只要他們需要你，你從不猶豫。你會義無反顧地挺身而出，哪怕自己承擔更多。你的責任感與勇氣，常讓人敬佩又感動。和你同行的人，總能感受到安全與被重視，真的太幸運了！`,
+      future:`未來的你，將成為許多人生命中的「堡壘」。但也別忘了，在守護他人之前，請先照顧好自己。為自己設一個喘息角落，容許偶爾的脆弱與不堪。透過寫日記、泡澡、聽音樂這些簡單的儀式，讓你心中的堅強持續有力。當你學會先照顧好自己，才能在更長遠的道路上持續陪伴與守護。`
+    },
+    type7: {
+      image: resultImages.type7,
+      title:"7.快樂激勵者（活潑樂觀的你）",
+      person:"代表人物：多啦A夢",
+      recommend:"您的個性專屬推薦：7.快樂戰士",
+      aroma:"甜橙、檸檬、薄荷、馬告、檸檬尤加利",
+      description:`你就是大家心中的小太陽！不管遇到什麼困難，你總能從中找到希望和歡笑。你有一種魔力，能讓人瞬間放鬆，覺得煩惱不再那麼嚴重。你的樂觀不是盲目，而是一種對人生的信任。朋友們都愛你的開朗和幽默，跟你在一起的每一天，都是充滿活力的一天！`,
+      future:`未來的你會是許多人生命中的正能量來源。你可以帶領團隊、激勵夥伴，也能照亮他人灰暗的時刻。但要記得，你不需要總是保持快樂的模樣。允許自己偶爾低落，承認自己的脆弱，反而能讓你更加立體、更加真實。未來的你，若能自在地接納自己的情緒變化，你的快樂將更深、更有溫度。`
+    },
+    type8: {
+      image: resultImages.type8,
+      title:"8.果敢領袖（果敢有力的你）",
+      person:"代表人物：孫中山",
+      recommend:"您的個性專屬推薦：8.果敢戰士",
+      aroma:"迷迭香、佛手柑、樟木、香杉",
+      description:`你身上有一股堅定的力量，一種讓人願意跟隨的信任感。你不怕挑戰，也不逃避責任，總是在關鍵時刻勇敢出聲、勇於行動。你看事情總能抓住重點，用清晰的眼光和果決的態度，幫助大家走出迷霧。你不只是一位行動者，更是一位帶領他人跨越困難的勇者。`,
+      future:`未來的你會在關鍵位置發光發熱，成為改變的引路人。但別忘了，在果敢前進的同時，也要練習傾聽。傾聽別人的聲音，也傾聽自己的心。多一點柔軟，你的堅強會更有溫度。讓冥想、深呼吸或是與大自然接觸，成為你調整節奏的方式。當你同時擁有堅定與溫柔，你的影響力將無限擴大。`
+    },
+    type9: {
+      image: resultImages.type9,
+      title:"9.平和使者（平和自在的你）",
+      person:"代表人物：甘地",
+      recommend:"您的個性專屬推薦：9.平和戰士",
+      aroma:"薰衣草、檜木、岩蘭草、冬青、檸檬香茅",
+      description:`你是一股安定的力量，像靜靜流動的溪水，總能在混亂中帶來寧靜。你從不爭搶，也不喧嘩，卻能用穩定與包容感化周圍的人。你的話不多，卻常常是一語驚醒夢中人。和你在一起，就像回到心靈的家，一種安然、自在的感覺。你讓人學會慢下來、深呼吸、好好活。`,
+      future:`未來的你會繼續成為許多人的生命小天使，給人安慰、平靜。在快速變動的時代中，你的沉穩與淡定會是一種珍貴的影響力。但同時，也請你別忽略自己的感受與需求。學著表達、學著說「不」，讓內心真正自在地流動。當你學會平衡給予與保留，你的平和就不只是靜止，而是一種強大而有生命力的流動。`
+    }
+  };
+
+  // 互動變數
+  let currentStep = 0;
+  let answers = [];
+
+  // Helpers
+  function playMusic() {
+    bgm.play().catch(() => {
+      // 自動播放可能被阻擋 — 不做任何提示
+    });
+  }
+
+  function showQuestion(index) {
+    if (index >= questions.length) {
+      // 完成題目，顯示結果
+      showResult();
+      return;
+    }
+    const q = questions[index];
+    questionTitle.textContent = `問題 ${index + 1} / ${questions.length}`;
+    questionText.textContent = q.q;
+    questionImage.src = questionImages[index] || "";
+    questionImage.alt = `第 ${index+1} 題插圖`;
+
+    // 建立選項
+    optionsList.innerHTML = "";
+    q.options.forEach((opt, i) => {
+      const li = document.createElement("li");
+      li.className = "option";
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.type = "button";
+      btn.textContent = opt.text;
+      btn.setAttribute("data-type", opt.type);
+      btn.addEventListener("click", () => {
+        // 記錄答案並進入下一題
+        answers.push(opt.type);
+        currentStep++;
+        showQuestion(currentStep);
+        // 小延遲避免過快造成沒感覺
+      });
+      li.appendChild(btn);
+      optionsList.appendChild(li);
+    });
+    // 顯示題目區
+    coverSection.classList.add("hidden");
+    resultSection.classList.add("hidden");
+    questionSection.classList.remove("hidden");
+  }
+
+  // 計算出現次數最多的類型
+  function calcResult() {
+    if (!answers || answers.length === 0) return "type1";
+    const counts = {};
+    answers.forEach(t => counts[t] = (counts[t] || 0) + 1);
+    // 找出最大值（若平手，選出第一個被發現的）
+    let maxType = null; let maxCount = -1;
+    for (const t in counts) {
+      if (counts[t] > maxCount) {
+        maxCount = counts[t];
+        maxType = t;
+      }
+    }
+    return maxType || "type1";
+  }
+
+  // 顯示結果
+  function showResult() {
+    const type = calcResult();
+    const r = results[type] || results.type1;
+
+    // 設定圖片與內容
+    resultImage.src = r.image || "";
+    resultImage.alt = r.title || "測驗結果";
+    resultContent.innerHTML = `
+      <h3>${escapeHtml(r.title)}</h3>
+      <p class="meta"><strong>${escapeHtml(r.person)}</strong></p>
+      <p><em>${escapeHtml(r.recommend)}</em></p>
+      <p><strong>專屬香氣推薦：</strong>${escapeHtml(r.aroma)}</p>
+      <p>${escapeHtml(r.description)}</p>
+      <h4 style="margin-top:12px;">希望花園－未來的展望：</h4>
+      <p>${escapeHtml(r.future)}</p>
+    `;
+
+    // 切到結果頁
+    questionSection.classList.add("hidden");
+    resultSection.classList.remove("hidden");
+    // 停 music (可選)
+    // bgm.pause();
+  }
+
+  // 防止 XSS 的簡單 escape（因內容皆為靜態信任來源，這是保險措施）
+  function escapeHtml(str) {
+    if (!str && str !== 0) return "";
+    return String(str)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  // 事件綁定
+  startBtn.addEventListener("click", () => {
+    currentStep = 0;
+    answers = [];
+    showQuestion(0);
+    playMusic();
+  });
+
+  restartLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    // 回到封面
+    resultSection.classList.add("hidden");
+    questionSection.classList.add("hidden");
+    coverSection.classList.remove("hidden");
+    answers = [];
+    currentStep = 0;
+    try { bgm.pause(); bgm.currentTime = 0; } catch(e) {}
+  });
+
+  // 頁面載入快速預處理：預載結果圖片以提升體驗
+  (function preloadResultImages() {
+    Object.values(resultImages).forEach(u => {
+      const img = new Image();
+      img.src = u;
+    });
+  })();
+
+  // 可加鍵盤操作（左右或數字選項）- 保守不自動綁定
+  // End of script
+</script>
+</body>
+</html>
